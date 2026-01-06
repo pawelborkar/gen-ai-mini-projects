@@ -18,7 +18,7 @@ max_tokens = os.getenv("MODEL_MAX_TOKENS")
 # 1. Summarization
 # 2. Rewriting
 # 3. Brainstorming
-ef rewriting(text):
+def rewriting(text):
     prompt = f"""
     You are a highly competent rewriter.
     Rewrite the content between the delimitters: ### into the detailed yet simple steps(if possible) in the following manner along with a link to the product or content for reference:

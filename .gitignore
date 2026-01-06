@@ -4,6 +4,7 @@ __pycache__/
 build/
 dist/
 wheels/
+chroma_data/
 *.egg-info
 .ruff_cache/
 

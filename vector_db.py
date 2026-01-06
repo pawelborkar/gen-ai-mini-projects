@@ -1,14 +1,9 @@
+import chromadb
+import uuid
+from chunking_types import chunk   
 
-def chunk(text, chunk_size=600, overlap=60):
-    start = 0
-    chunks = []
-
-    while start < len(text):
-        end =  start + chunk_size
-        chunks.append(text[start:end])
-        start += chunk_size - overlap
-
-    return chunks
+chroma_client = chromadb.PersistentClient(path='./chroma_data/')
+collection = chroma_client.get_or_create_collection(name="docs")
 
 text = """
 Google — Origin and Early History
@@ -60,7 +55,26 @@ Cultural and operational foundations
 - Engineering culture: Intense focus on algorithmic excellence, measurement, iteration, and scalable systems.
 """
 
-print(f"Chunked data: {chunk(text)}")
-print('---' * 30)
-print(f"Chunks length: {len(chunk(text))}")
-print('---' * 30)
+docs = chunk(text)
+# for i, doc in enumerate(docs):
+#     print(f"\n {i}: {doc}")
+
+collection.add(
+        ids = [str(uuid.uuid4()) for _ in range(len(docs))],
+        documents = docs,
+        metadatas = [{"line" : line} for line in range(len(docs))]
+        )
+
+results = collection.query(
+        query_texts=["Who was the first investor in google?"],
+        n_results=1
+)
+# print(results)
+
+for i, query_result in enumerate(results["documents"]):
+    print(f"\nQuery No. {i}")
+    print("\n".join(query_result))
+
+
+
+
